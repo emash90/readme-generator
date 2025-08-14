@@ -8,17 +8,15 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
-    volumes:
-      - ./backend:/app
-    depends_on: []
+      - FRONTEND_URL=http://localhost:3000
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
     ports:
       - "3000:3000"
     environment:
-      - VITE_API_URL=http://localhost:3001
-    volumes:
-      - ./frontend:/app
+      - VITE_API_URL=http://backend:3001
     depends_on:
       - backend
+    restart: unless-stopped
