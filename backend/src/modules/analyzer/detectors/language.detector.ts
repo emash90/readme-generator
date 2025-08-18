@@ -45,7 +45,11 @@ export class LanguageDetector {
     });
 
     // Convert to array and calculate confidence
-    const totalFiles = Object.values(languageStats).reduce((sum: number, lang: any) => sum + lang.count, 0);
+    const totalFiles: number = Object.values(languageStats).reduce((sum: number, lang: any) => sum + lang.count, 0) as number;
+    
+    if (totalFiles === 0) {
+      return [];
+    }
     
     return Object.values(languageStats).map((lang: any) => ({
       name: lang.name,

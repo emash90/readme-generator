@@ -18,7 +18,7 @@ const Header = () => {
         <div className="header-brand">
           <Link to="/" className="brand-link">
             <span className="brand-icon">📝</span>
-            <span className="brand-text">README Generator</span>
+            <span className="brand-text gradient-text">README Generator</span>
           </Link>
         </div>
         
@@ -40,10 +40,11 @@ const Header = () => {
         <div className="header-actions">
           <button 
             onClick={toggleTheme}
-            className="theme-toggle"
+            className="theme-toggle btn btn-outline btn-small"
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
           >
-            {theme === 'light' ? '🌙' : '☀️'}
+            <span>{theme === 'light' ? '🌙' : '☀️'}</span>
+            <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
           </button>
         </div>
       </div>
