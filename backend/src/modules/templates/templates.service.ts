@@ -4,7 +4,7 @@ import { join } from 'path';
 
 @Injectable()
 export class TemplatesService {
-  private readonly templatesPath = join(__dirname, 'handlebars');
+  private readonly templatesPath = join(process.cwd(), 'dist/modules/templates/handlebars');
 
   async getTemplate(templateName: string): Promise<string> {
     try {

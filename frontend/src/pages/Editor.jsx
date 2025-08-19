@@ -3,8 +3,6 @@ import { useApp } from '../contexts/AppContext';
 import { useApi } from '../hooks/useApi';
 import LoadingSpinner from '../components/LoadingSpinner';
 import RepoInput from '../components/RepoInput';
-import TemplateSelector from '../components/TemplateSelector';
-import SectionEditor from '../components/SectionEditor';
 import MarkdownPreview from '../components/MarkdownPreview';
 
 const Editor = () => {
@@ -19,8 +17,6 @@ const Editor = () => {
   
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [activeSection, setActiveSection] = useState('header');
-  const [showPreview, setShowPreview] = useState(true);
   
   const { apiCall } = useApi();
 
@@ -94,94 +90,66 @@ const Editor = () => {
   if (isAnalyzing) {
     return (
       <div className="editor-page">
-        <LoadingSpinner 
-          size="large" 
-          message="Analyzing your repository..." 
-          overlay={true}
-        />
+        <div className="editor-container">
+          <LoadingSpinner message="Analyzing repository..." />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="editor-page">
-      <div className="editor-header">
-        <div className="editor-header-content">
-          <h1>README Editor</h1>
+      <div className="editor-container">
+        <div className="editor-header">
+          <RepoInput 
+            initialUrl={repositoryUrl}
+            initialTemplate={selectedTemplate}
+            onSubmit={handleRepoChange}
+            compact={true}
+          />
           
-          <div className="editor-controls">
-            <RepoInput 
-              initialUrl={repositoryUrl}
-              initialTemplate={selectedTemplate}
-              onSubmit={handleRepoChange}
-              compact={true}
-            />
+          <div className="editor-actions">
+            <button 
+              onClick={generateReadme} 
+              disabled={!repositoryUrl || isGenerating}
+              className="btn btn-primary"
+            >
+              {isGenerating ? 'Generating...' : 'Generate'}
+            </button>
             
-            <div className="editor-actions">
-              <button 
-                onClick={generateReadme} 
-                disabled={!repositoryUrl || isGenerating}
-                className="btn btn-primary"
-              >
-                {isGenerating ? 'Generating...' : 'Generate README'}
-              </button>
-              
+            {readmeContent && (
               <button 
                 onClick={handleExport}
-                disabled={!readmeContent}
                 className="btn btn-secondary"
               >
                 Export
               </button>
-              
-              <button 
-                onClick={() => setShowPreview(!showPreview)}
-                className="btn btn-outline"
-              >
-                {showPreview ? 'Hide Preview' : 'Show Preview'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className={`editor-content ${showPreview ? 'split-view' : 'full-editor'}`}>
-        <div className="editor-panel">
-          <div className="editor-sidebar">
-            <h3>Sections</h3>
-            <div className="section-list">
-              {['header', 'installation', 'usage', 'api', 'contributing', 'license'].map(section => (
-                <button
-                  key={section}
-                  onClick={() => setActiveSection(section)}
-                  className={`section-btn ${activeSection === section ? 'active' : ''}`}
-                >
-                  {section.charAt(0).toUpperCase() + section.slice(1)}
-                </button>
-              ))}
-            </div>
-          </div>
-          
-          <div className="editor-main">
-            {analysisResult && (
-              <SectionEditor
-                section={activeSection}
-                analysisResult={analysisResult}
-                content={readmeContent}
-                onChange={setReadmeContent}
-              />
             )}
           </div>
         </div>
 
-        {showPreview && (
-          <div className="preview-panel">
-            <MarkdownPreview
-              content={readmeContent}
-              loading={isGenerating}
-            />
-          </div>
-        )}
+        <div className="editor-content">
+          {analysisResult && (
+            <div className="analysis-info">
+              <p>Repository analyzed successfully</p>
+            </div>
+          )}
+          
+          {readmeContent && (
+            <div className="preview-container">
+              <MarkdownPreview
+                content={readmeContent}
+                loading={isGenerating}
+              />
+            </div>
+          )}
+          
+          {!readmeContent && !isGenerating && repositoryUrl && (
+            <div className="empty-state">
+              <p>Click "Generate" to create your README</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
